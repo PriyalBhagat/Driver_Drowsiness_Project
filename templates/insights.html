@@ -1,0 +1,527 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveGuard | Model Insights</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f3ff;
+            color: #272344;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .insights-nav {
+            background: #ffffff;
+            border-bottom: 1px solid #eae6fa;
+            padding: 13px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .brand-icon {
+            width: 37px;
+            height: 37px;
+            border-radius: 11px;
+            background: #7055e8;
+            color: white;
+            display: grid;
+            place-items: center;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #7055e8;
+            color: #fff;
+            text-decoration: none;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #5941ca;
+            transform: translateY(-1px);
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 92%;
+            margin: 28px auto;
+        }
+
+        .page-heading {
+            margin-bottom: 22px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            background: #ebe6ff;
+            color: #7055e8;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .page-heading h1 {
+            font-size: clamp(25px, 4vw, 34px);
+            letter-spacing: -0.8px;
+            margin: 0 0 9px;
+        }
+
+        .page-heading h1 span {
+            color: #7861e8;
+        }
+
+        .page-heading p {
+            color: #77748f;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .metric-card {
+            background: #fff;
+            border: 1px solid #eae6fa;
+            border-radius: 15px;
+            padding: 18px;
+            box-shadow: 0 5px 18px #45358a08;
+        }
+
+        .metric-label {
+            color: #77748f;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .metric-value {
+            font-size: 26px;
+            font-weight: 800;
+            margin: 10px 0 6px;
+            color: #302750;
+        }
+
+        .metric-model {
+            font-size: 10px;
+            color: #8c87a4;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #eae6fa;
+            border-radius: 16px;
+            padding: 21px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 18px #45358a08;
+        }
+
+        .panel h2 {
+            font-size: 17px;
+            margin: 0 0 7px;
+        }
+
+        .panel-description {
+            color: #807c96;
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 0 0 17px;
+        }
+
+        .accuracy-row {
+            display: grid;
+            grid-template-columns: 105px minmax(0, 1fr) 65px;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0;
+            font-size: 12px;
+        }
+
+        .bar-track {
+            height: 13px;
+            background: #f0eef9;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            border-radius: 20px;
+        }
+
+        .svm-bar {
+            width: 83.33%;
+            background: #638cc8;
+        }
+
+        .cnn-bar {
+            width: 81.29%;
+            background: #8067e8;
+        }
+
+        .accuracy-value {
+            font-weight: 800;
+            text-align: right;
+        }
+
+        .graphs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+
+        .graph-card {
+            background: #fff;
+            border: 1px solid #eae6fa;
+            border-radius: 16px;
+            padding: 18px;
+            min-width: 0;
+            overflow: hidden;
+            box-shadow: 0 5px 18px #45358a08;
+        }
+
+        .graph-card h2 {
+            font-size: 15px;
+            margin: 0 0 7px;
+        }
+
+        .graph-card p {
+            font-size: 11px;
+            line-height: 1.6;
+            color: #807c96;
+            margin: 0 0 12px;
+        }
+
+        .graph-image {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            height: 290px;
+            object-fit: contain;
+            object-position: center;
+            background: #fff;
+            border-radius: 9px;
+        }
+
+        .metrics-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .metrics-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            min-width: 400px;
+        }
+
+        .metrics-table th,
+        .metrics-table td {
+            text-align: left;
+            padding: 14px 13px;
+            border-bottom: 1px solid #efedf8;
+        }
+
+        .metrics-table th {
+            background: #f7f5ff;
+            color: #6c6487;
+            font-size: 11px;
+        }
+
+        .metrics-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .metrics-table td:not(:first-child) {
+            font-weight: 700;
+        }
+
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .insight-item {
+            border: 1px solid #ece8fa;
+            background: #fcfbff;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .insight-item h3 {
+            font-size: 12px;
+            margin: 0 0 8px;
+        }
+
+        .insight-item p {
+            font-size: 11px;
+            line-height: 1.7;
+            color: #77748f;
+            margin: 0;
+        }
+
+        .footer {
+            text-align: center;
+            color: #8b87a2;
+            font-size: 10px;
+            line-height: 1.8;
+            padding: 15px 0 5px;
+        }
+
+        @media (max-width: 800px) {
+            .metric-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .graphs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .graph-image {
+                height: 320px;
+            }
+
+            .insight-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .insights-nav {
+                padding: 12px 4%;
+            }
+
+            .brand {
+                font-size: 18px;
+            }
+
+            .back-btn {
+                padding: 10px;
+                font-size: 11px;
+            }
+
+            .container {
+                width: 94%;
+                margin-top: 20px;
+            }
+
+            .metric-card {
+                padding: 13px;
+            }
+
+            .metric-value {
+                font-size: 22px;
+            }
+
+            .panel,
+            .graph-card {
+                padding: 14px;
+            }
+
+            .accuracy-row {
+                grid-template-columns: 82px minmax(0, 1fr) 57px;
+                gap: 7px;
+                font-size: 10px;
+            }
+
+            .graph-image {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="insights-nav">
+        <div class="brand">
+            <span class="brand-icon">D</span>
+            <span>DriveGuard</span>
+        </div>
+
+        <a href="{{ url_for('index') }}" class="back-btn">
+            ← Back to Dashboard
+        </a>
+    </header>
+
+    <main class="container">
+
+        <section class="page-heading">
+            <div class="eyebrow">MODEL EVALUATION</div>
+            <h1>Model Performance <span>&amp; Insights</span></h1>
+            <p>
+                Comparing traditional machine learning with deep learning
+                for driver drowsiness classification.
+            </p>
+        </section>
+
+        <!-- Four key metrics -->
+        <section class="metric-grid">
+            <div class="metric-card">
+                <div class="metric-label">HOG + SVM Accuracy</div>
+                <div class="metric-value">83.33%</div>
+                <div class="metric-model">Traditional ML</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">CNN Accuracy</div>
+                <div class="metric-value">81.29%</div>
+                <div class="metric-model">Deep learning</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">HOG + SVM F1-score</div>
+                <div class="metric-value">82.86%</div>
+                <div class="metric-model">Fatigue class</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">CNN F1-score</div>
+                <div class="metric-value">81.84%</div>
+                <div class="metric-model">Fatigue class</div>
+            </div>
+        </section>
+
+        <!-- Graph 1 -->
+        <section class="panel">
+            <h2>01. Test Accuracy Comparison</h2>
+            <p class="panel-description">
+                Overall classification accuracy on the evaluated test dataset.
+            </p>
+
+            <div class="accuracy-row">
+                <span>HOG + SVM</span>
+                <div class="bar-track">
+                    <div class="bar svm-bar"></div>
+                </div>
+                <span class="accuracy-value">83.33%</span>
+            </div>
+
+            <div class="accuracy-row">
+                <span>Baseline CNN</span>
+                <div class="bar-track">
+                    <div class="bar cnn-bar"></div>
+                </div>
+                <span class="accuracy-value">81.29%</span>
+            </div>
+
+            <p class="panel-description" style="margin:14px 0 0;">
+                HOG + SVM scored 2.04 percentage points higher in accuracy.
+            </p>
+        </section>
+
+        <!-- Graphs 2 and 3 -->
+        <section class="graphs-grid">
+
+            <article class="graph-card">
+                <h2>02. HOG + SVM Confusion Matrix</h2>
+                <p>
+                    Correct classifications and errors for both classes.
+                </p>
+
+                <img
+                    src="{{ url_for('static', filename='images/svm_confusion_matrix.png') }}"
+                    alt="HOG and SVM confusion matrix"
+                    class="graph-image">
+            </article>
+
+            <article class="graph-card">
+                <h2>03. Baseline CNN Confusion Matrix</h2>
+                <p>
+                    Correct classifications and errors for both classes.
+                </p>
+
+                <img
+                    src="{{ url_for('static', filename='images/cnn_confusion_matrix.png') }}"
+                    alt="CNN confusion matrix"
+                    class="graph-image">
+            </article>
+
+        </section>
+
+        <!-- Detailed metrics -->
+        <section class="panel">
+            <h2>Detailed Performance Metrics</h2>
+            <p class="panel-description">
+                Precision, recall and F1-score reported for the Fatigue class.
+            </p>
+
+            <div class="metrics-table-wrap">
+                <table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>HOG + SVM</th>
+                            <th>Baseline CNN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Accuracy</td>
+                            <td>83.33%</td>
+                            <td>81.29%</td>
+                        </tr>
+                        <tr>
+                            <td>Precision</td>
+                            <td>85.29%</td>
+                            <td>79.48%</td>
+                        </tr>
+                        <tr>
+                            <td>Recall</td>
+                            <td>80.56%</td>
+                            <td>84.36%</td>
+                        </tr>
+                        <tr>
+                            <td>F1-score</td>
+                            <td>82.86%</td>
+                            <td>81.84%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="footer">
+            DriveGuard · Driver Drowsiness Classification
+            <br>
+        </footer>
+
+    </main>
+</body>
+</html>

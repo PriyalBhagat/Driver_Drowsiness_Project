@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveGuard | Driver Drowsiness Detection</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <nav class="navbar">
+        <div class="brand">
+            <span class="brand-icon">D</span>
+            <span>DriveGuard</span>
+        </div>
+
+        <a href="{{ url_for('insights') }}" class="insights-nav-btn">
+            <span>▥</span> Model Insights →
+        </a>
+    </nav>
+
+    <main class="page">
+
+        <!-- Page heading -->
+        <section class="hero">
+            <div class="eyebrow">
+                <span class="status-dot"></span>
+                DUAL MODEL ANALYSIS
+            </div>
+
+            <h1>Stay alert. <span>Stay safe.</span></h1>
+
+            <p class="subtitle">
+                Compare two machine learning models on the same driver image.
+            </p>
+        </section>
+
+        <!-- Main two-column layout -->
+        <section class="workspace">
+
+            <!-- LEFT: Upload card -->
+            <div class="card upload-card">
+
+                <div class="card-heading">
+                    <div class="heading-icon">↑</div>
+                    <div>
+                        <h2>Upload Image</h2>
+                        <p>Select a driver's photograph</p>
+                    </div>
+                </div>
+
+                {% if error %}
+                    <div class="error-message">{{ error }}</div>
+                {% endif %}
+
+                <form action="{{ url_for('analyze') }}"
+                      method="POST"
+                      enctype="multipart/form-data">
+
+                    <label for="image" class="upload-area">
+                        <div class="upload-icon">↑</div>
+                        <h3>Choose driver's image</h3>
+                        <p>Click to browse your files</p>
+                        <span class="file-note">JPG, JPEG or PNG</span>
+                    </label>
+
+                    <input
+                        type="file"
+                        id="image"
+                        name="image"
+                        accept=".jpg,.jpeg,.png"
+                        required
+                    >
+
+                    <!-- Selected image preview -->
+                    <div class="preview-container"
+                         id="preview-container"
+                         style="display:none;">
+
+                        <img id="preview" src="" alt="Selected driver image">
+                        <p id="file-name"></p>
+                    </div>
+
+                    <button type="submit" class="analyze-btn">
+                        Analyze with Both Models <span>→</span>
+                    </button>
+
+                </form>
+
+                <div class="privacy-note">
+                    <span>ⓘ</span>
+                    One image · Two model predictions
+                </div>
+
+            </div>
+
+            <!-- RIGHT: Results card -->
+            <div class="card result-card">
+
+                <div class="card-heading">
+                    <div class="heading-icon">✦</div>
+                    <div>
+                        <h2>Detection Results</h2>
+                        <p>CNN vs HOG + SVM</p>
+                    </div>
+                </div>
+
+                {% if uploaded_image %}
+
+                    <!-- Uploaded image from Flask -->
+                    <div class="result-image-container">
+                        <img
+                            class="result-image"
+                            src="{{ url_for('static', filename='uploads/' + uploaded_image) }}"
+                            alt="Analyzed driver image"
+                        >
+                    </div>
+
+                    <p class="result-image-caption">
+                        Analyzed Driver Image
+                    </p>
+
+                {% else %}
+
+                    <!-- Empty state when no image has been analyzed -->
+                    <div class="empty-result">
+                        <div class="empty-icon">◎</div>
+                        <h3>Waiting for Analysis</h3>
+                        <p>
+                            Upload an image to view both model predictions.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+                <!-- Show predictions only after successful analysis -->
+                {% if cnn_result and svm_result %}
+
+                    <div class="prediction-grid">
+
+                        <!-- CNN result -->
+                        <div class="prediction-card">
+                            <div class="model-heading">
+                                <span class="model-icon">C</span>
+                                <div>
+                                    <h3>CNN Model</h3>
+                                    <p>Deep learning</p>
+                                </div>
+                            </div>
+
+                            <div class="result-badge {{ 'fatigue' if cnn_result == 'Fatigue' else 'active' }}">
+                                <span class="result-dot"></span>
+                                {{ cnn_result }}
+                            </div>
+
+                            <p class="prediction-caption">
+                                CNN prediction
+                            </p>
+                        </div>
+
+                        <!-- HOG + SVM result -->
+                        <div class="prediction-card">
+                            <div class="model-heading">
+                                <span class="model-icon svm-icon">S</span>
+                                <div>
+                                    <h3>HOG + SVM</h3>
+                                    <p>Traditional ML</p>
+                                </div>
+                            </div>
+
+                            <div class="result-badge {{ 'fatigue' if svm_result == 'Fatigue' else 'active' }}">
+                                <span class="result-dot"></span>
+                                {{ svm_result }}
+                            </div>
+
+                            <p class="prediction-caption">
+                                HOG + SVM prediction
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <!-- Compare the two predictions -->
+                    <div class="agreement {{ 'agree' if cnn_result == svm_result else 'disagree' }}">
+
+                        {% if cnn_result == svm_result %}
+                            <span>✓</span> Models Agree
+                            <p>Both models returned the same classification.</p>
+                        {% else %}
+                            <span>↔</span> Models Disagree
+                            <p>The models returned different classifications.</p>
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+                <div class="result-footer">
+                    <span class="footer-dot"></span>
+                    Two independent model predictions
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Bottom information cards -->
+        <section class="info-row">
+
+            <div class="info-item">
+                <span class="info-icon">◎</span>
+                <div>
+                    <strong>Same Input</strong>
+                    <p>One uploaded image</p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <span class="info-icon">◇</span>
+                <div>
+                    <strong>Two Models</strong>
+                    <p>CNN and HOG + SVM</p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <span class="info-icon">✓</span>
+                <div>
+                    <strong>Model Insights</strong>
+                    <p>Performance and error analysis</p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            DriveGuard · Comparative Driver Drowsiness Classification
+        </footer>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+</body>
+</html>

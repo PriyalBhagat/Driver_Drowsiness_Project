@@ -1,0 +1,8 @@
+
+Flask
+Werkzeug
+numpy
+tensorflow
+joblib
+Pillow
+scikit-image
