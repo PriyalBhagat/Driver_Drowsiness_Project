@@ -23,6 +23,7 @@ The project provides a Flask-based web application where users can upload an ima
 ## Models and Performance
 
 | Model | Test Accuracy |
+|---|---:|
 | HOG + SVM | 83.33% |
 | CNN | 81.29% |
 
